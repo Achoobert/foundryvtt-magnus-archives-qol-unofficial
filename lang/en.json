@@ -12,6 +12,8 @@
   "MAGNUS_QOL.Notify.Eases": "Horror eases to {level}.",
   "MAGNUS_QOL.Notify.Ended": "Horror Mode ends.",
   "MAGNUS_QOL.Notify.LandingScene": "Imported landing scene \"{name}\".",
+  "MAGNUS_QOL.Unlock.Prompt": "The Magnus Archives compendiums are not in this world yet. Unlock them here:",
+  "MAGNUS_QOL.Unlock.Button": "Prove you have official PDFs",
   "MAGNUS_QOL.Overlay.Vignette.Name": "Horror Overlay: Dark Vignette",
   "MAGNUS_QOL.Overlay.Vignette.Hint": "Screen edges darken and close in from Horror Mode 2, and keep closing in all the way to 20.",
   "MAGNUS_QOL.Overlay.Blood.Name": "Horror Overlay: Blood",

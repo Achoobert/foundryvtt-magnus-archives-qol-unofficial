@@ -1,4 +1,4 @@
-import {MODULE_ID} from "../helpers.js";
+import {MODULE_ID, waitFor} from "../helpers.js";
 
 export default function register(quench) {
   quench.registerBatch(
@@ -22,7 +22,14 @@ export default function register(quench) {
         it("shows the owl and the show title", async () => {
           await ui.pause.render({force: true});
           const img = ui.pause.element.querySelector("img");
-          assert.include(img.getAttribute("src"), "magnus-archives-qol/styles/owl.svg");
+          // The owl art comes from the PDF import; the shipped svg covers worlds without it.
+          const expected = game.packs.has("world.ma-cyphers")
+            ? "assets/magnus-archives/owl.webp"
+            : "magnus-archives-qol/styles/owl.svg";
+          await waitFor(() => img.complete);
+          assert.include(img.getAttribute("src"), expected);
+          // Foundry's #pause img rule pins a 100px square; the wide owl needs width: auto.
+          assert.notEqual(getComputedStyle(img).width, "100px", "owl width is not pinned to 100px");
           assert.isFalse(img.classList.contains("fa-spin"));
           assert.equal(ui.pause.element.querySelector("figcaption").textContent, "The Magnus Archives");
         });

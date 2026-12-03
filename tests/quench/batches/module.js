@@ -14,7 +14,7 @@ export default function register(quench) {
           assert.isTrue(game.modules.get(MODULE_ID)?.active);
         });
 
-        for (const id of ["dice-calculator", "dice-so-nice", "modern-names"]) {
+        for (const id of ["dice-calculator", "dice-so-nice", "modern-names", "magnus-archives-pdf-importer"]) {
           it(`requires and has ${id} active`, () => {
             const required = game.modules.get(MODULE_ID).relationships.requires.map((r) => r.id);
             assert.include([...required], id, `module.json should require ${id}`);

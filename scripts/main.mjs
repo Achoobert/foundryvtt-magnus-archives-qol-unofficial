@@ -7,6 +7,7 @@ import {registerPauseHooks} from "./pause.mjs";
 import {registerSceneControlHooks} from "./scene-controls.mjs";
 import {registerSettings} from "./settings.mjs";
 import {enableStressOnExistingPCs, registerStressHooks} from "./stress.mjs";
+import {promptUnlockIfNeeded, registerUnlockPromptHooks} from "./unlock-prompt.mjs";
 
 const isCypher = () => game.system.id === SYSTEM_ID;
 
@@ -21,9 +22,10 @@ Hooks.once("init", () => {
   registerStressHooks();
   registerSceneControlHooks();
   registerPauseHooks();
+  registerUnlockPromptHooks();
 
   const module = game.modules.get(MODULE_ID);
-  module.api = Object.freeze({horror: createHorrorApi(), horrorOverlayState});
+  module.api = Object.freeze({horror: createHorrorApi(), horrorOverlayState, promptUnlockIfNeeded});
 });
 
 Hooks.once("ready", async () => {
@@ -33,6 +35,7 @@ Hooks.once("ready", async () => {
     await applyForcedSettings();
     await enableStressOnExistingPCs();
     await ensureLandingScene();
+    await promptUnlockIfNeeded();
   } catch (error) {
     console.error(`${MODULE_ID} | setup failed`, error);
   }

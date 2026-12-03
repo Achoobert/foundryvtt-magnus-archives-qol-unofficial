@@ -27,3 +27,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   // Sheet Customization background for actor sheets.
   sheetCustomizationBackgroundImage: "paper"
 });
+
+/** Module that unlocks the Magnus Archives compendiums from the GM's PDFs. */
+export const IMPORTER_ID = "magnus-archives-pdf-importer";
+/** The importer writes world packs named world.ma-cyphers, world.ma-foci, ... */
+export const IMPORTER_PACK_PREFIX = "world.ma-";

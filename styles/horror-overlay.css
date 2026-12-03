@@ -209,3 +209,8 @@
     transform: none !important;
   }
 }
+
+/* Pause owl: the art is wider than tall, so keep Foundry's height and let the width follow. */
+#pause img {
+  width: auto;
+}

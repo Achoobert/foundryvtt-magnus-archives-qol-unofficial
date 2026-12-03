@@ -73,6 +73,11 @@
         "id": "modern-names",
         "type": "module",
         "manifest": "https://github.com/Achoobert/FoundryVTT-modern-names/releases/latest/download/module.json"
+      },
+      {
+        "id": "magnus-archives-pdf-importer",
+        "type": "module",
+        "manifest": "https://github.com/Achoobert/foundryvtt-magnus-archives-pdf-importer/releases/latest/download/module.json"
       }
     ]
   },
