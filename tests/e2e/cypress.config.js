@@ -17,7 +17,7 @@ const adminPassword = process.env.FOUNDRY_ADMIN_KEY || process.env.FOUNDRY_PASSW
 const foundryWorld = process.env.FOUNDRY_WORLD || fvttConfig?.testWorldName || "magnusarchivesv1";
 const gmPassword = process.env.FOUNDRY_GM_PASSWORD || fvttConfig?.gmPassword || "";
 
-// Your own copies of the books, used to rebuild the importer's packs; never committed.
+// Your own copies of the books, used to rebuild the unlocked packs; never committed.
 // Relative paths are from the repo root.
 const pdfDir = path.resolve(
   import.meta.dirname,

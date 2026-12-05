@@ -1,4 +1,4 @@
-import {LANDING_SCENE_NAME, LANDING_SCENE_PACK} from "./constants.mjs";
+import {LANDING_SCENE_NAME, LANDING_SCENE_PACK, MODULE_ID} from "./constants.mjs";
 
 /**
  * A brand new world has no scenes, so everyone lands on an empty canvas.
@@ -10,7 +10,7 @@ export async function ensureLandingScene() {
 
   const pack = game.packs.get(LANDING_SCENE_PACK);
   if (!pack) {
-    console.warn(`magnus-archives-qol | Scene compendium ${LANDING_SCENE_PACK} not found.`);
+    console.warn(`${MODULE_ID} | Scene compendium ${LANDING_SCENE_PACK} not found.`);
     return null;
   }
   const index = await pack.getIndex();

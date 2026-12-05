@@ -5,7 +5,7 @@ img: icons/svg/down.svg
 scope: global
 command: |-
   // GM only. Lowers Horror Mode by one (min 1).
-  await game.modules.get("magnus-archives-qol").api.horror.decrease(1);
+  await game.modules.get("magnus-archives-qol-unofficial").api.horror.decrease(1);
 folder: null
 sort: 200000
 ownership:

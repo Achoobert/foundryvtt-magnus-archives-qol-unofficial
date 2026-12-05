@@ -68,7 +68,7 @@ function stepOf(step) {
   return Number.isFinite(numeric) && numeric > 0 ? numeric : 1;
 }
 
-/** Macro-friendly API: game.modules.get("magnus-archives-qol").api.horror */
+/** Macro-friendly API: game.modules.get("magnus-archives-qol-unofficial").api.horror */
 export function createHorrorApi() {
   return Object.freeze({
     level: () => currentHorrorLevel(),

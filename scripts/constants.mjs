@@ -1,4 +1,4 @@
-export const MODULE_ID = "magnus-archives-qol";
+export const MODULE_ID = "magnus-archives-qol-unofficial";
 export const SYSTEM_ID = "cyphersystem";
 
 /** Base system setting that holds the Horror Mode level (the global GM Intrusion range). */
@@ -28,7 +28,10 @@ export const DEFAULT_SETTINGS = Object.freeze({
   sheetCustomizationBackgroundImage: "paper"
 });
 
-/** Module that unlocks the Magnus Archives compendiums from the GM's PDFs. */
-export const IMPORTER_ID = "magnus-archives-pdf-importer";
-/** The importer writes world packs named world.ma-cyphers, world.ma-foci, ... */
-export const IMPORTER_PACK_PREFIX = "world.ma-";
+/** The PDF unlock writes world packs with this prefix: world.ma-cyphers, world.ma-foci, ... */
+export const PACK_PREFIX = "ma-";
+export const IMPORTER_PACK_PREFIX = `world.${PACK_PREFIX}`;
+/** The module whose pack ids the sealed content links to (the packs used to live here). */
+export const SOURCE_MODULE_ID = MODULE_ID;
+/** Data/ folder the unlock saves PDF art into: Data/assets/magnus-archives/the-eye.webp */
+export const ART_DIR = "assets/magnus-archives";

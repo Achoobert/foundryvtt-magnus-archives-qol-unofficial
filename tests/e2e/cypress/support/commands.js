@@ -69,3 +69,12 @@ Cypress.Commands.add("launchTestWorldFromSetup", (worldTitle) => {
     cy.get('select[name="userid"] option').should("have.length.at.least", 1);
   });
 });
+
+Cypress.Commands.add("enterWorld", () => {
+  cy.visit("/");
+  cy.licenseAgreeAndClickAccept();
+  cy.setupInputPasswordAndClickLogin();
+  cy.closeTourOverlay();
+  cy.launchTestWorldFromSetup();
+  cy.loginAsGM();
+});

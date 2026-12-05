@@ -1,6 +1,13 @@
-export const MODULE_ID = "magnus-archives-qol";
+export const MODULE_ID = "magnus-archives-qol-unofficial";
 export const SYSTEM_ID = "cyphersystem";
 export const LAYER_ID = "magnus-archives-horror-layer";
+/** World pack names the PDF unlock writes get this prefix: world.ma-cyphers, ... */
+export const PACK_PREFIX = "ma-";
+
+/** A pack written by the unlock, e.g. pack("cyphers") -> world.ma-cyphers. */
+export function pack(name) {
+  return game.packs.get(`world.${PACK_PREFIX}${name}`);
+}
 
 export function api() {
   return game.modules.get(MODULE_ID)?.api;

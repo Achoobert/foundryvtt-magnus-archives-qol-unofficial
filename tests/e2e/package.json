@@ -1,8 +1,8 @@
 {
-  "name": "magnus-archives-qol-e2e",
+  "name": "magnus-archives-qol-unofficial-e2e",
   "version": "0.1.0",
   "private": true,
-  "description": "Cypress harness that drives a live Foundry instance to run the Magnus Archives QoL Quench suite.",
+  "description": "Cypress harness that drives a live Foundry instance to run the Unofficial Magnus Archives QoL Quench suite.",
   "type": "module",
   "scripts": {
     "cypress:install": "cypress install",
