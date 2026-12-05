@@ -1,6 +1,6 @@
 import {MODULE_ID} from "./constants.mjs";
 
-/** Owl art the PDF importer saves from the core rulebook. */
+/** Owl art the PDF unlock saves from the core rulebook. */
 export const PAUSE_ICON = "assets/magnus-archives/owl.webp";
 /** Shipped owl, used until the PDFs are unlocked and the art exists. */
 export const PAUSE_ICON_FALLBACK = `modules/${MODULE_ID}/styles/owl.svg`;

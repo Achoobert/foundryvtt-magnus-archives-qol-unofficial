@@ -1,11 +1,10 @@
 /* global Cypress, cy, describe, expect, it */
 
-const QOL_ID = "magnus-archives-qol";
-const IMPORTER_ID = "magnus-archives-pdf-importer";
+const QOL_ID = "magnus-archives-qol-unofficial";
 const PACK_PREFIX = "world.ma-";
 const CARD_BUTTON = `[data-action="${QOL_ID}-unlock-pdfs"]`;
 
-/** Which local file goes in which importer dialog slot (slot names come from its books.json ids). */
+/** Which local file goes in which unlock dialog slot (slot names come from books.json ids). */
 const SLOTS = {
   core: /Roleplaying_Game\.pdf$/,
   "players-guide": /Player_s_Guide\.pdf$/,
@@ -40,7 +39,7 @@ function readPdfs(paths) {
 }
 
 describe("PDF unlock prompt", () => {
-  it("deletes the importer's packs, prompts the GM, and the button rebuilds them", () => {
+  it("deletes the unlocked packs, prompts the GM, and the button rebuilds them", () => {
     // Check the PDFs first: without them the packs can't be rebuilt, so don't delete anything.
     cy.task("listPdfs").then((paths) => readPdfs(paths).as("pdfFiles"));
 
@@ -66,13 +65,13 @@ describe("PDF unlock prompt", () => {
     cy.get('#sidebar-tabs [data-tab="chat"], nav.tabs [data-tab="chat"]').first().click({force: true});
     cy.get(`#chat ${CARD_BUTTON}, #chat-log ${CARD_BUTTON}`, {timeout: 20000}).last().click({force: true});
 
-    cy.get(`#${IMPORTER_ID}-dialog`, {timeout: 20000}).should("be.visible");
+    cy.get(`#${QOL_ID}-dialog`, {timeout: 20000}).should("be.visible");
     cy.get("@pdfFiles").then((files) => {
       for (const file of files) {
-        cy.get(`#${IMPORTER_ID}-dialog input[name="pdf-${file.id}"]`).selectFile(file, {force: true});
+        cy.get(`#${QOL_ID}-dialog input[name="pdf-${file.id}"]`).selectFile(file, {force: true});
       }
     });
-    cy.get(`#${IMPORTER_ID}-dialog button[data-action="ok"]`).click();
+    cy.get(`#${QOL_ID}-dialog button[data-action="ok"]`).click();
 
     cy.window({timeout: 300000}).should((win) => {
       expect(win.game.packs.get("world.ma-cyphers")?.index.size, "cyphers rebuilt").to.eq(52);

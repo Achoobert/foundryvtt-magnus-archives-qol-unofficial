@@ -1,0 +1,20 @@
+[
+  {"name": "the-eye", "book": "core", "page": 174, "width": 719, "height": 711},
+  {"name": "the-flesh", "book": "core", "page": 175, "width": 1209, "height": 740},
+  {"name": "the-lonely", "book": "core", "page": 176, "width": 1209, "height": 848},
+  {"name": "the-spiral", "book": "core", "page": 177, "width": 1209, "height": 826},
+  {"name": "the-vast", "book": "core", "page": 178, "width": 1209, "height": 1260},
+  {"name": "the-hunt", "book": "core", "page": 167, "width": 1209, "height": 1571},
+  {"name": "book", "book": "core", "page": 74, "width": 413, "height": 233},
+  {"name": "artefact", "book": "core", "page": 126, "width": 763, "height": 832, "index": 1},
+  {"name": "the-web", "book": "core", "page": 135, "width": 1209, "height": 895},
+  {"name": "avatar", "book": "core", "page": 138, "width": 441, "height": 661},
+  {"name": "owl", "book": "core", "page": 147, "width": 599, "height": 308},
+  {"name": "entity-map", "book": "core", "page": 169, "width": 1209, "height": 1571},
+  {"name": "desk-with-recorder", "book": "core", "page": 23, "width": 1209, "height": 916},
+  {"name": "angry-man", "book": "core", "page": 307, "width": 1209, "height": 890},
+  {"name": "eye-spiral", "book": "players-guide", "page": 7, "width": 255, "height": 277},
+  {"name": "broken-helmet", "book": "players-guide", "page": 12, "width": 343, "height": 348, "index": 1},
+  {"name": "tape-recorder", "book": "players-guide", "page": 24, "width": 379, "height": 266, "index": 1},
+  {"name": "handgun", "book": "players-guide", "page": 33, "width": 495, "height": 495}
+]
