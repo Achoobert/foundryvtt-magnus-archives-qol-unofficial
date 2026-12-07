@@ -4,6 +4,12 @@ Foundry VTT module that sets up the [Cypher System](https://github.com/mrkwnzl/c
 
 Much thanks to the system maintainers. This essentially changes some settings, re-labeling UI to make systems more intuitive for those starting with the MG. Optional PDF importing, the logic is heavily based on the work here [Call of Cthulhu PDF importer](https://github.com/dgladkov/coc-pdf-importer)
 
+## Install
+
+```
+https://github.com/Achoobert/foundryvtt-magnus-archives-qol-unofficial/releases/latest/download/module.json
+```
+
 ## What it does
 
 - **Horror Mode overlay.** GM Intrusion Range sets a screen overlay on every client: dark vignette, blood, VCR static, tracking glitches, and heartbeat pulses. Each effect has a toggle settings.

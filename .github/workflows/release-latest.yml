@@ -47,7 +47,6 @@ jobs:
 
           echo "Released version: ${released_version:-none}; repo: ${repo_version}; next: ${version}"
           echo "version=$version" >> $GITHUB_OUTPUT
-          echo "tag=v$version" >> $GITHUB_OUTPUT
 
           # Stamp the version before packaging so the zip and the release
           # manifest both carry it.
@@ -59,7 +58,7 @@ jobs:
           version="${{ steps.get_version_from_manifest.outputs.version }}"
           repo="${{ github.server_url }}/${{ github.repository }}"
           manifest_url="${repo}/releases/latest/download/module.json"
-          download_url="${repo}/releases/download/v${version}/module.zip"
+          download_url="${repo}/releases/download/${version}/module.zip"
 
           jq \
             --arg manifest "$manifest_url" \
