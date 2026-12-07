@@ -1,12 +1,12 @@
 /**
  * Every images.json entry is exactly one decodable picture in the real PDF. Needs the PDFs
- * locally (see fvtt.config.js), like content.test.mjs.
+ * locally (see fvtt.config.js), like import.test.mjs.
  */
 import assert from "node:assert/strict";
 import path from "node:path";
 import {before, describe, it} from "node:test";
 import {findImages} from "../scripts/importer/images.mjs";
-import {BOOKS_PATH, ROOT, loadPdfDir, readJson} from "./lib/node.mjs";
+import {BOOKS_PATH, ROOT, loadBooks, readJson} from "./lib/node.mjs";
 
 describe("images.json art", () => {
   let books, imageList, pdfs, OPS;
@@ -14,7 +14,7 @@ describe("images.json art", () => {
   before(async () => {
     books = await readJson(BOOKS_PATH);
     imageList = await readJson(path.join(ROOT, "images.json"));
-    pdfs = await loadPdfDir();
+    ({pdfs} = await loadBooks());
     ({OPS} = await import("pdfjs-dist/legacy/build/pdf.mjs"));
   });
 
@@ -31,9 +31,9 @@ describe("images.json art", () => {
     for (const book of books) {
       const entries = imageList.filter((e) => e.book === book.id);
       if (!entries.length) continue;
-      const found = pdfs.find((p) => p.pdf.numPages === book.numPages);
-      assert.ok(found, `PDF for ${book.id}`);
-      for (const {entry, image, error} of await findImages(found.pdf, entries, OPS)) {
+      const pdf = pdfs[book.id];
+      assert.ok(pdf, `PDF for ${book.id}`);
+      for (const {entry, image, error} of await findImages(pdf, entries, OPS)) {
         assert.equal(error, undefined, `${entry.name}: ${error}`);
         assert.equal(image.width, entry.width, entry.name);
         assert.equal(image.height, entry.height, entry.name);

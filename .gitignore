@@ -17,8 +17,8 @@ tests/e2e/cypress/downloads/
 /packs/**/LOCK
 /packs/**/LOG
 /packs/**/LOG.old
-# Book content lives only in yml_source/ (local, never committed). It ships encrypted via
-# magnus-archives-pdf-importer, which reads this folder when sealing. gm-macros is ours.
+# Book content lives only in yml_source/ (local, never committed). It is the expected output
+# the PDF import is tested against. gm-macros is ours.
 /yml_source/*
 !/yml_source/gm-macros
 

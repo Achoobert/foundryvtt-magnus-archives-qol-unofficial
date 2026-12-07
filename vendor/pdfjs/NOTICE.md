@@ -3,4 +3,4 @@ licensed under the Apache License 2.0. Vendored because Foundry loads module cod
 modules with no bundling step.
 
 To update: change the pdfjs-dist version in package.json, `pnpm install`, `pnpm vendor:pdfjs`, then
-`pnpm seal` and `pnpm test` (a new pdf.js can extract page text differently, which changes the key).
+`pnpm test:unit` (a new pdf.js can extract page text differently, so the import test is the check).

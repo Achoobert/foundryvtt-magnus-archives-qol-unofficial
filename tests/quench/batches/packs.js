@@ -2,7 +2,7 @@ import {MODULE_ID} from "../helpers.js";
 
 /**
  * Only the GM macros ship as a module pack. Book content (descriptors, foci, cyphers, NPCs...)
- * ships encrypted (data/content.bin) and is checked by the unlocked-packs batch.
+ * is not shipped: the GM imports it from their own PDFs.
  */
 const pack = (name) => game.packs.get(`${MODULE_ID}.${name}`);
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Copies pdf.js from node_modules into vendor/pdfjs. Foundry loads module code as native
- * ES modules with no bundling, so the browser build is shipped as-is. Node (seal, tests)
+ * ES modules with no bundling, so the browser build is shipped as-is. Node (tests)
  * reads node_modules/pdfjs-dist at the same pinned version, so both extract the same text.
  *
  * Run: pnpm vendor:pdfjs (after changing the pdfjs-dist version in package.json)
@@ -24,7 +24,7 @@ licensed under the Apache License 2.0. Vendored because Foundry loads module cod
 modules with no bundling step.
 
 To update: change the pdfjs-dist version in package.json, \`pnpm install\`, \`pnpm vendor:pdfjs\`, then
-\`pnpm seal\` and \`pnpm test\` (a new pdf.js can extract page text differently, which changes the key).
+\`pnpm test:unit\` (a new pdf.js can extract page text differently, so the import test is the check).
 `
 );
 console.log(`Vendored pdfjs-dist ${version} -> vendor/pdfjs`);
