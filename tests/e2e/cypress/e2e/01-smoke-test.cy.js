@@ -21,7 +21,7 @@ describe("Smoke tests", () => {
     enterWorld();
     cy.window({timeout: 120000}).should((win) => {
       expect(win.game.system.id, "game.system.id").to.eq("cyphersystem");
-      for (const id of [MODULE_ID, "dice-calculator", "dice-so-nice", "modern-names", "quench"]) {
+      for (const id of [MODULE_ID, "quench"]) {
         expect(win.game.modules.get(id)?.active, `${id} active`).to.eq(true);
       }
       expect(win.game.modules.get(`${MODULE_ID}-quench-tests`)?.active, "quench tests module active").to.eq(true);

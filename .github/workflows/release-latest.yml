@@ -84,7 +84,7 @@ jobs:
           allowUpdates: true
           makeLatest: true
           commit: ${{ github.sha }}
-          name: v${{ steps.get_version_from_manifest.outputs.version }}
-          tag: v${{ steps.get_version_from_manifest.outputs.version }}
+          name: ${{ steps.get_version_from_manifest.outputs.version }}
+          tag: ${{ steps.get_version_from_manifest.outputs.version }}
           artifacts: "./module.json, ./module.zip"
           token: ${{ secrets.GITHUB_TOKEN }}

@@ -14,13 +14,10 @@ export default function register(quench) {
           assert.isTrue(game.modules.get(MODULE_ID)?.active);
         });
 
-        for (const id of ["dice-calculator", "dice-so-nice", "modern-names"]) {
-          it(`requires and has ${id} active`, () => {
-            const required = game.modules.get(MODULE_ID).relationships.requires.map((r) => r.id);
-            assert.include([...required], id, `module.json should require ${id}`);
-            assert.isTrue(game.modules.get(id)?.active, `${id} should be enabled in this world`);
-          });
-        }
+        it("requires no other modules", () => {
+          const required = game.modules.get(MODULE_ID).relationships.requires.map((r) => r.id);
+          assert.deepEqual([...required], []);
+        });
 
         it("exposes the horror API", () => {
           const horror = api()?.horror;
