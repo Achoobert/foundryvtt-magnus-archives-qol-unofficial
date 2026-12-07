@@ -69,3 +69,9 @@ Updating pdf.js: bump `pdfjs-dist` in package.json, `pnpm install`, `pnpm vendor
 
 The Magnus Archives Roleplaying Game is published by Monte Cook Games. This module contains none of its
 text in readable form. pdf.js is Mozilla's, Apache 2.0 (see `vendor/pdfjs/NOTICE.md`).
+The test world (`testWorldName`, default `magnusarchivesv1`) must run the `cyphersystem` system and have these enabled: this module, `dice-calculator`, `dice-so-nice`, `modern-names`, `quench`, `magnus-archives-qol-quench-tests`.
+
+## Image credits
+
+- **`assets/magnuslobby.webp`**: _A Marine_ by George Inness (1825–1894), circa 1874–75. Oil on canvas. Art Institute of Chicago, accession 1913.90 (Edward B. Butler Collection). Source: [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:George_Inness_-_A_Marine.jpg). Public domain (artist died 1894). Marked CC Public Domain Mark 1.0.
+- **`assets/Album Sheet with Four Photographs_ Mr. and Mrs. Hussey in the Scotney Castle Library (recto); Possibly Charlotte Bridgeman and Emily Bridgeman and Charlotte Bridgeman (verso).jpg`**: Album sheet with four Victorian albumen photographs. Recto: Mr. and Mrs. Hussey in the Scotney Castle Library. Verso: possibly Charlotte Bridgeman, Emily Bridgeman, and Charlotte Bridgeman. Taken mid-to-late 19th century (circa 1850s–1880s). Public domain: copyright on the original print has expired.
