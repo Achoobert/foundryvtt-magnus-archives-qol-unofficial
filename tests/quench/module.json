@@ -1,7 +1,7 @@
 {
-  "id": "magnus-archives-qol-quench-tests",
-  "title": "Magnus Archives QoL Quench Tests",
-  "description": "Development-only Quench batches for the Magnus Archives QoL module. Not for distribution.",
+  "id": "magnus-archives-qol-unofficial-quench-tests",
+  "title": "Unofficial Magnus Archives QoL Quench Tests",
+  "description": "Development-only Quench batches for the Unofficial Magnus Archives QoL module. Not for distribution.",
   "version": "0.1.0",
   "compatibility": {
     "minimum": "14",
@@ -11,7 +11,7 @@
   "esmodules": ["module.js"],
   "relationships": {
     "requires": [
-      {"id": "magnus-archives-qol", "type": "module"},
+      {"id": "magnus-archives-qol-unofficial", "type": "module"},
       {"id": "quench", "type": "module"}
     ]
   },

@@ -1,6 +1,6 @@
 /* global cy, describe, expect, it */
 
-const MODULE_ID = "magnus-archives-qol";
+const MODULE_ID = "magnus-archives-qol-unofficial";
 
 function enterWorld() {
   cy.visit("/");

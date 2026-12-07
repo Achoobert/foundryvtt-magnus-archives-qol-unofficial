@@ -5,7 +5,7 @@ img: icons/svg/skull.svg
 scope: global
 command: |-
   // GM only. Raises Horror Mode by one (max 20): wider GM intrusion range, heavier screen overlay.
-  await game.modules.get("magnus-archives-qol").api.horror.increase(1);
+  await game.modules.get("magnus-archives-qol-unofficial").api.horror.increase(1);
 folder: null
 sort: 100000
 ownership:

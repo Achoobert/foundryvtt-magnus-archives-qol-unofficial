@@ -25,7 +25,7 @@ export default function register(quench) {
           // The owl art comes from the PDF import; the shipped svg covers worlds without it.
           const expected = game.packs.has("world.ma-cyphers")
             ? "assets/magnus-archives/owl.webp"
-            : "magnus-archives-qol/styles/owl.svg";
+            : "magnus-archives-qol-unofficial/styles/owl.svg";
           await waitFor(() => img.complete);
           assert.include(img.getAttribute("src"), expected);
           // Foundry's #pause img rule pins a 100px square; the wide owl needs width: auto.

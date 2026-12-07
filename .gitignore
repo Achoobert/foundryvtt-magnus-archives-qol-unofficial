@@ -21,3 +21,5 @@ tests/e2e/cypress/downloads/
 # magnus-archives-pdf-importer, which reads this folder when sealing. gm-macros is ours.
 /yml_source/*
 !/yml_source/gm-macros
+
+*.pdf

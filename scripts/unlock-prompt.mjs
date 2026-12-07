@@ -1,8 +1,9 @@
 /**
- * Until the PDF importer has created its world compendiums, the GM gets a chat card on load
- * with a button that opens the importer's unlock dialog.
+ * Until the PDF unlock has created its world compendiums, the GM gets a chat card on load
+ * with a button that opens the unlock dialog.
  */
-import {IMPORTER_ID, IMPORTER_PACK_PREFIX, MODULE_ID} from "./constants.mjs";
+import {IMPORTER_PACK_PREFIX, MODULE_ID} from "./constants.mjs";
+import {openUnlockDialog} from "./importer/unlock.mjs";
 
 const FLAG = "unlockPrompt";
 const ACTION = `${MODULE_ID}-unlock-pdfs`;
@@ -17,14 +18,14 @@ async function deletePromptCards() {
 }
 
 /**
- * Posts the unlock card if the importer's packs are missing, replacing any older card.
+ * Posts the unlock card if the unlocked packs are missing, replacing any older card.
  * Removes stale cards once the packs exist. Only the active GM does this, so one card per world.
  * Resolves to the new message, or null when none was posted.
  */
 export async function promptUnlockIfNeeded() {
   if (!game.user.isGM || game.user !== game.users.activeGM) return null;
   await deletePromptCards();
-  if (!game.modules.get(IMPORTER_ID)?.active || contentUnlocked()) return null;
+  if (contentUnlocked()) return null;
 
   const content = `
     <p>${game.i18n.localize("MAGNUS_QOL.Unlock.Prompt")}</p>
@@ -43,7 +44,7 @@ export function registerUnlockPromptHooks() {
   Hooks.on("renderChatMessageHTML", (message, html) => {
     if (!isPromptCard(message)) return;
     html.querySelector(`[data-action="${ACTION}"]`)?.addEventListener("click", async () => {
-      const summary = await game.modules.get(IMPORTER_ID)?.api?.openUnlockDialog();
+      const summary = await openUnlockDialog();
       if (summary && contentUnlocked()) await deletePromptCards();
     });
   });

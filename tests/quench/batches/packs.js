@@ -2,7 +2,7 @@ import {MODULE_ID} from "../helpers.js";
 
 /**
  * Only the GM macros ship as a module pack. Book content (descriptors, foci, cyphers, NPCs...)
- * ships encrypted in magnus-archives-pdf-importer, whose own Quench batch checks it.
+ * ships encrypted (data/content.bin) and is checked by the unlocked-packs batch.
  */
 const pack = (name) => game.packs.get(`${MODULE_ID}.${name}`);
 

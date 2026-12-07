@@ -1,6 +1,5 @@
-import {MODULE_ID, api, requireModuleActive} from "../helpers.js";
+import {MODULE_ID, api, requireModuleActive, waitFor} from "../helpers.js";
 
-const IMPORTER_ID = "magnus-archives-pdf-importer";
 const promptCards = () => game.messages.filter((m) => m.getFlag(MODULE_ID, "unlockPrompt"));
 const unlocked = () => game.packs.some((p) => p.collection.startsWith("world.ma-"));
 
@@ -18,7 +17,7 @@ export default function register(quench) {
           if (game.user.isGM) await api().promptUnlockIfNeeded();
         });
 
-        it("posts no card once the importer's packs exist", async function () {
+        it("posts no card once the unlocked packs exist", async function () {
           if (!game.user.isGM || !unlocked()) this.skip();
           assert.isNull(await api().promptUnlockIfNeeded());
           assert.lengthOf(promptCards(), 0);
@@ -34,23 +33,17 @@ export default function register(quench) {
           for (const id of message.whisper) assert.isTrue(game.users.get(id).isGM, "only GMs receive it");
         });
 
-        it("button opens the importer's unlock dialog", async function () {
+        it("button opens the unlock dialog", async function () {
           if (!game.user.isGM || unlocked()) this.skip();
-          const importerApi = game.modules.get(IMPORTER_ID)?.api;
-          assert.exists(importerApi, "importer API should be registered");
+          assert.isFunction(api().openUnlockDialog, "unlock API should be registered");
           const message = promptCards()[0] ?? (await api().promptUnlockIfNeeded());
-          const original = importerApi.openUnlockDialog;
-          let calls = 0;
-          importerApi.openUnlockDialog = async () => {
-            calls += 1;
-            return null;
-          };
+          const dialog = () => foundry.applications.instances.get(`${MODULE_ID}-dialog`);
           try {
             const html = await message.renderHTML();
             html.querySelector(`[data-action="${MODULE_ID}-unlock-pdfs"]`).click();
-            assert.equal(calls, 1);
+            assert.isTrue(await waitFor(() => dialog()?.rendered), "unlock dialog should open");
           } finally {
-            importerApi.openUnlockDialog = original;
+            await dialog()?.close();
           }
         });
       });

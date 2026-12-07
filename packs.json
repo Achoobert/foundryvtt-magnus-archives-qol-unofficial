@@ -1,0 +1,107 @@
+{
+  "packs": [
+    {
+      "name": "descriptors",
+      "label": "Descriptors",
+      "type": "JournalEntry"
+    },
+    {
+      "name": "types",
+      "label": "Types",
+      "type": "JournalEntry"
+    },
+    {
+      "name": "foci",
+      "label": "Foci",
+      "type": "JournalEntry"
+    },
+    {
+      "name": "type-abilities",
+      "label": "Type Abilities",
+      "type": "Item",
+      "system": "cyphersystem"
+    },
+    {
+      "name": "focus-abilities",
+      "label": "Focus Abilities",
+      "type": "Item",
+      "system": "cyphersystem"
+    },
+    {
+      "name": "skills",
+      "label": "Skills",
+      "type": "Item",
+      "system": "cyphersystem"
+    },
+    {
+      "name": "example-characters",
+      "label": "Example Characters",
+      "type": "Actor",
+      "system": "cyphersystem"
+    },
+    {
+      "name": "weapons-and-armors",
+      "label": "Weapons & Armor",
+      "type": "Item",
+      "system": "cyphersystem"
+    },
+    {
+      "name": "equipment",
+      "label": "Equipment",
+      "type": "Item",
+      "system": "cyphersystem"
+    },
+    {
+      "name": "cyphers",
+      "label": "Cyphers",
+      "type": "Item",
+      "system": "cyphersystem"
+    },
+    {
+      "name": "cypher-tables",
+      "label": "Cypher Tables",
+      "type": "RollTable"
+    },
+    {
+      "name": "artefacts",
+      "label": "Artefacts & Books",
+      "type": "Item",
+      "system": "cyphersystem"
+    },
+    {
+      "name": "npcs",
+      "label": "NPCs & Monsters",
+      "type": "Actor",
+      "system": "cyphersystem",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    }
+  ],
+  "packFolders": [
+    {
+      "name": "Magnus Archives",
+      "sorting": "m",
+      "color": "#3b0d0d",
+      "packs": [],
+      "folders": [
+        {
+          "name": "Characters",
+          "sorting": "m",
+          "packs": ["descriptors", "types", "foci", "type-abilities", "focus-abilities", "skills", "example-characters"]
+        },
+        {
+          "name": "Gear",
+          "sorting": "m",
+          "packs": ["weapons-and-armors", "equipment", "cyphers", "cypher-tables", "artefacts"]
+        },
+        {
+          "name": "Game Master",
+          "sorting": "m",
+          "packs": ["npcs"]
+        }
+      ]
+    }
+  ]
+}
