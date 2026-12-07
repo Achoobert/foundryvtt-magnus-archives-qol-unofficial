@@ -19,6 +19,7 @@ jobs:
 
       # No build step: packs/ is compiled from yml_source/ locally and
       # committed (yml_source/ is gitignored), and scripts/styles ship as-is.
+      # data/content.bin is sealed locally by `pnpm seal` and committed too.
 
       # The previously released module.json is the source for the patch number:
       # each push to main releases patch + 1. If the repo module.json bumps
@@ -71,7 +72,8 @@ jobs:
           staging=$(mktemp -d)
           cp ./module-release.json "$staging/module.json"
           cp LICENSE.md README.md "$staging/"
-          cp -r scripts styles packs assets lang "$staging/"
+          cp books.json packs.json images.json "$staging/"
+          cp -r scripts styles packs assets lang data vendor "$staging/"
           (cd "$staging" && zip -r "$GITHUB_WORKSPACE/module.zip" .)
 
           mv ./module-release.json ./module.json

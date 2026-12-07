@@ -1,5 +1,5 @@
 {
-  "name": "magnus-archives-qol",
+  "name": "magnus-archives-qol-unofficial",
   "version": "0.1.0",
   "private": true,
   "description": "Opinionated Magnus Archives module for the Cypher System in Foundry VTT.",
@@ -8,20 +8,24 @@
   "scripts": {
     "packs:import": "node dev/import-cypherv2.mjs",
     "packs:build": "node dev/build-packs.mjs",
+    "seal": "node tools/seal.mjs",
+    "vendor:pdfjs": "node tools/vendor-pdfjs.mjs",
     "dev:sync": "node dev/dev-sync.mjs",
     "watch": "node dev/watch.mjs",
     "test:quench:sync": "node dev/sync-quench-module.mjs",
-    "test": "pnpm packs:build && pnpm dev:sync && pnpm test:quench:sync && pnpm test:e2e",
-    "test:e2e": "pnpm --filter magnus-archives-qol-e2e run tests:ci",
-    "test:e2e:open": "pnpm --filter magnus-archives-qol-e2e run tests",
+    "test": "pnpm test:unit && pnpm packs:build && pnpm dev:sync && pnpm test:quench:sync && pnpm test:e2e",
+    "test:e2e": "pnpm --filter magnus-archives-qol-unofficial-e2e run tests:ci",
+    "test:e2e:open": "pnpm --filter magnus-archives-qol-unofficial-e2e run tests",
     "format": "oxfmt",
-    "format:check": "oxfmt --check"
+    "format:check": "oxfmt --check",
+    "test:unit": "node --test tools/*.test.mjs"
   },
   "devDependencies": {
     "@foundryvtt/foundryvtt-cli": "3.0.4",
     "classic-level": "^3.0.0",
     "js-yaml": "5.4.1",
-    "oxfmt": "^0.74.0"
+    "oxfmt": "^0.74.0",
+    "pdfjs-dist": "6.5.438"
   },
   "packageManager": "pnpm@11.19.0"
 }

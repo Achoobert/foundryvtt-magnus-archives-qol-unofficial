@@ -5,7 +5,7 @@ img: icons/svg/sun.svg
 scope: global
 command: |-
   // GM only. Ends Horror Mode: back to level 1, normal intrusions, overlay cleared.
-  await game.modules.get("magnus-archives-qol").api.horror.end();
+  await game.modules.get("magnus-archives-qol-unofficial").api.horror.end();
 folder: null
 sort: 300000
 ownership:
