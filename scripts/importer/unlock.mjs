@@ -1,11 +1,12 @@
 /**
- * Unlock: the GM picks their PDFs, we read a few pages of each, derive the key, decrypt
- * data/content.bin and write its documents into world compendiums. All in the browser.
+ * Import: the GM picks their PDFs, we read the book text in the browser, parse it into
+ * documents and write them into world compendiums. Nothing is stored in the module.
  */
 import {ART_DIR, MODULE_ID, PACK_PREFIX, SOURCE_MODULE_ID} from "../constants.mjs";
 import {encodeImage, findImages, uploadImages} from "./images.mjs";
-import {bookTexts, matchesBook, unseal} from "./key.mjs";
 import {getPdfJs, loadPdfDocument} from "./pdf-loader.mjs";
+import {Corpus} from "./parse/corpus.mjs";
+import {parseMagnusArchives} from "./parse/index.mjs";
 
 const route = (file) => foundry.utils.getRoute(`modules/${MODULE_ID}/${file}`);
 const loc = (key, data) =>
@@ -74,11 +75,14 @@ async function readBookImages(pdf, book, imageList) {
 }
 
 /**
- * Matches each book in books.json to one of the files. Throws naming every missing book.
- * Returns the key page texts per book, plus the images.json art encoded while the PDFs are open.
+ * Matches each book in books.json to one of the files by page count. Throws naming every
+ * missing book. Returns the open pdf.js documents by book id, plus the images.json art
+ * encoded while they are open.
  */
 async function readBooks(files, books, imageList = []) {
   const docs = [];
+  const pdfs = {};
+  const images = [];
   try {
     for (const file of files) {
       try {
@@ -87,28 +91,21 @@ async function readBooks(files, books, imageList = []) {
         throw new Error(loc("Errors.NotPdf", {name: file.name, error: err.message}));
       }
     }
-    const textsByBook = [];
-    const images = [];
     const missing = [];
     for (const book of books) {
-      let texts = null;
-      for (const {pdf} of docs) {
-        if (pdf.numPages !== book.numPages) continue;
-        const candidate = await bookTexts(pdf, book);
-        if (await matchesBook(pdf.numPages, candidate, book)) {
-          texts = candidate;
-          images.push(...(await readBookImages(pdf, book, imageList)));
-          break;
-        }
+      const match = docs.find(({pdf}) => pdf.numPages === book.numPages && !Object.values(pdfs).includes(pdf));
+      if (!match) {
+        missing.push(book.label);
+        continue;
       }
-      if (texts) textsByBook.push(texts);
-      else missing.push(book.label);
+      pdfs[book.id] = match.pdf;
+      images.push(...(await readBookImages(match.pdf, book, imageList)));
     }
     if (missing.length) throw new Error(loc("Errors.Missing", {books: missing.join(", ")}));
-    return {textsByBook, images};
-  } finally {
-    // pdf.js 6: the loading task owns teardown (PDFDocumentProxy has no destroy()).
+    return {pdfs, images, docs};
+  } catch (err) {
     await Promise.all(docs.map(({pdf}) => pdf.loadingTask.destroy()));
+    throw err;
   }
 }
 
@@ -188,40 +185,48 @@ async function placePacks(packFolders, packsByName) {
   for (const def of packFolders) await place(def, null);
 }
 
-/** Unlock from already-picked File objects. Returns {pack collection: document count}. */
+/** Import from already-picked File objects. Returns {pack collection: document count}. */
 export async function unlockFromFiles(files) {
   if (!game.user.isGM) throw new Error(loc("Errors.GMOnly"));
   const progress = ui.notifications.info(loc("Progress.Reading"), {progress: true});
+  let opened = [];
   try {
     const [books, {packs: packList, packFolders}, imageList] = await Promise.all([
       fetchJson("books.json"),
       fetchJson("packs.json"),
       fetchJson("images.json")
     ]);
-    const {textsByBook, images} = await readBooks(files, books, imageList);
+    const {pdfs, images, docs} = await readBooks(files, books, imageList);
+    opened = docs;
 
-    progress.update({pct: 0.1, message: loc("Progress.Decrypting")});
-    const res = await fetch(route("data/content.bin"));
-    if (!res.ok) throw new Error(`Could not load data/content.bin (${res.status}).`);
-    const sealed = await unseal(await res.arrayBuffer(), textsByBook);
+    progress.update({pct: 0.1, message: loc("Progress.Parsing")});
+    const parsed = await parseMagnusArchives(new Corpus(pdfs));
     const content = stripKeys(
       rewriteLinks(
-        sealed,
+        parsed,
         packList.map((p) => p.name)
       )
     );
 
+    // Only packs the parsers produced are written. Any other pack is left as it is.
+    const written = packList.filter((meta) => content[meta.name]?.docs.length);
+    const skipped = packList.filter((meta) => !written.includes(meta));
+    if (!written.length) throw new Error(loc("Errors.Empty"));
+
     const summary = {};
     const packsByName = new Map();
-    for (const [i, meta] of packList.entries()) {
-      progress.update({pct: 0.15 + (0.8 * i) / packList.length, message: loc("Progress.Pack", {pack: meta.label})});
-      const pack = await writePack(meta, content.packs[meta.name] ?? {folders: [], docs: []});
+    for (const [i, meta] of written.entries()) {
+      progress.update({pct: 0.15 + (0.75 * i) / written.length, message: loc("Progress.Pack", {pack: meta.label})});
+      const pack = await writePack(meta, content[meta.name]);
       packsByName.set(meta.name, pack);
-      summary[pack.collection] = content.packs[meta.name]?.docs.length ?? 0;
+      summary[pack.collection] = content[meta.name].docs.length;
     }
     await placePacks(packFolders ?? [], packsByName);
+    if (skipped.length) {
+      ui.notifications.warn(loc("Errors.Skipped", {packs: skipped.map((meta) => meta.label).join(", ")}));
+    }
 
-    // Art only after the content unlocked, so a failed unlock saves nothing. Not fatal: packs are done.
+    // Art only after the content is written. Not fatal: packs are done.
     progress.update({pct: 0.97, message: loc("Progress.Art")});
     try {
       const paths = await uploadImages(images, ART_DIR);
@@ -232,10 +237,13 @@ export async function unlockFromFiles(files) {
     }
 
     const total = Object.values(summary).reduce((a, b) => a + b, 0);
-    progress.update({pct: 1, message: loc("Progress.Done", {count: total, packs: packList.length})});
+    progress.update({pct: 1, message: loc("Progress.Done", {count: total, packs: written.length})});
     return summary;
   } catch (err) {
     progress.remove?.();
     throw err;
+  } finally {
+    // pdf.js 6: the loading task owns teardown (PDFDocumentProxy has no destroy()).
+    await Promise.all(opened.map(({pdf}) => pdf.loadingTask.destroy()));
   }
 }

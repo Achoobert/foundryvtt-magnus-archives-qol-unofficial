@@ -8,7 +8,6 @@
   "scripts": {
     "packs:import": "node dev/import-cypherv2.mjs",
     "packs:build": "node dev/build-packs.mjs",
-    "seal": "node tools/seal.mjs",
     "vendor:pdfjs": "node tools/vendor-pdfjs.mjs",
     "dev:sync": "node dev/dev-sync.mjs",
     "watch": "node dev/watch.mjs",

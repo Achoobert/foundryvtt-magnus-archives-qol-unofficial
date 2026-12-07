@@ -31,7 +31,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
 /** The PDF unlock writes world packs with this prefix: world.ma-cyphers, world.ma-foci, ... */
 export const PACK_PREFIX = "ma-";
 export const IMPORTER_PACK_PREFIX = `world.${PACK_PREFIX}`;
-/** The module whose pack ids the sealed content links to (the packs used to live here). */
+/** The module whose pack ids the content links to. Links are rewritten to the world packs on import. */
 export const SOURCE_MODULE_ID = MODULE_ID;
 /** Data/ folder the unlock saves PDF art into: Data/assets/magnus-archives/the-eye.webp */
 export const ART_DIR = "assets/magnus-archives";

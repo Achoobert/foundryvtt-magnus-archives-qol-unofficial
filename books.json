@@ -2,46 +2,16 @@
   {
     "id": "core",
     "label": "The Magnus Archives Roleplaying Game (core rulebook)",
-    "numPages": 386,
-    "pages": [
-      7,
-      67,
-      100
-    ],
-    "check": [
-      "35fe9b48736353d9015b03cb175be4171c13bc425b707d809d598e90b521ab34",
-      "c4e2a417f64756005d99f41f8b4790223a0894c98ea38aee32bdcb55625e6349",
-      "9119a50f15d2d9e0a7b878243ddf657c15d43a6cf3c96a7558b512be33d22b4f"
-    ]
+    "numPages": 386
   },
   {
     "id": "players-guide",
     "label": "The Magnus Archives Player's Guide",
-    "numPages": 50,
-    "pages": [
-      7,
-      25,
-      45
-    ],
-    "check": [
-      "131cf99a3ef03c40d8887a97d05fbe854eb7d7dac9edab0c3b48a23eea5048fb",
-      "de47b04499a13e757ad16b60016d38d08bb8e8a1d5eafb0f5b23b2869836a1e7",
-      "a134c4f6ce359339ed9bc025af69a5d080d6943f5558b84f04206c7f2029806a"
-    ]
+    "numPages": 50
   },
   {
     "id": "make-your-statement",
     "label": "Make Your Statement",
-    "numPages": 130,
-    "pages": [
-      7,
-      67,
-      100
-    ],
-    "check": [
-      "d64bac3c8770b8a0edd48d79b1be79a3058bff8bdd99767504761715c93e69a6",
-      "1e072bd3305eb4ace23d643b9fe4220183573df2e8cd96619fecc8cc458c7568",
-      "99a806a176c712fb04f904cc87f329316494db3d9a8340e399d44dcbbdf8e486"
-    ]
+    "numPages": 130
   }
 ]
