@@ -11,13 +11,27 @@
 import {idFor, escapeHtml, joinLines} from "./docs.mjs";
 import {streamLines} from "../pdf/layout.mjs";
 
-const BOOK_ID = "core";
-const BOOK_TITLE = "The Magnus Archives Roleplaying Game";
 const IMG = "assets/magnus-archives/avatar.webp";
-const MONSTER_PAGES = [197, 248];
-const TABLE_PAGE = 197;
-/** This book prints its page number two below the PDF page index. */
-const PAGE_OFFSET = 2;
+
+/**
+ * Where a book keeps its NPCs. The core rulebook is the default; other books (Face Your Fears)
+ * pass their own, see face-your-fears.mjs.
+ *  - book: books.json id. title: the name cited under each NPC.
+ *  - pages: [first, last] PDF page (1-based) of the monster stat blocks.
+ *  - tablePage: PDF page of the Animals and People tables, or null when the book has none.
+ *  - pageOffset: PDF page index minus printed page number.
+ *  - rootFolder: when set, every folder this source makes nests under one top folder of that
+ *    name, and ids are seeded with the book id so names shared with the core book don't clash.
+ */
+export const CORE_NPC_SOURCE = {
+  book: "core",
+  title: "The Magnus Archives Roleplaying Game",
+  pages: [197, 248],
+  tablePage: 197,
+  // This book prints its page number two below the PDF page index.
+  pageOffset: 2,
+  rootFolder: null
+};
 const HEADER_BAND = 60;
 const FOOTER_BAND = 45;
 
@@ -42,9 +56,9 @@ const LABELS = [
 const HEADER_FIELDS = new Set(["related", "health", "damage", "movement", "modifications"]);
 
 /** Lines of one PDF page in stream order, with fiction (monospace) and page margins removed. */
-async function pageLines(corpus, pageNo) {
-  const pdf = corpus.pdfs[BOOK_ID];
-  if (!pdf) throw new Error(`No PDF for book "${BOOK_ID}".`);
+async function pageLines(corpus, pageNo, book = CORE_NPC_SOURCE.book) {
+  const pdf = corpus.pdfs[book];
+  if (!pdf) throw new Error(`No PDF for book "${book}".`);
   const page = await pdf.getPage(pageNo);
   const viewport = page.getViewport({scale: 1});
   const content = await page.getTextContent();
@@ -246,7 +260,7 @@ export function leadSentences(text) {
 }
 
 /** Monster block -> the doc fields the YAML uses. */
-export function monsterDoc(block, body) {
+export function monsterDoc(block, body, source = CORE_NPC_SOURCE) {
   const level = Number(block.level);
   const health = num(body.health) ?? level * 3;
   const damage = damageOf(body.damage, level);
@@ -280,7 +294,7 @@ export function monsterDoc(block, body) {
     section("Interaction", body.interaction),
     section("Use", body.use),
     notes,
-    `<p><em>${BOOK_TITLE}, p${block.page - PAGE_OFFSET}.</em></p>`,
+    `<p><em>${source.title}, p${block.page - source.pageOffset}.</em></p>`,
     gm
   ].join("");
   return {
@@ -290,7 +304,7 @@ export function monsterDoc(block, body) {
     description,
     related: body.related.replace(/\.$/, "").trim(),
     notes: notesHtml,
-    page: block.page - PAGE_OFFSET
+    page: block.page - source.pageOffset
   };
 }
 
@@ -328,14 +342,17 @@ export function folderNameFor(related, name = "") {
 }
 
 /** Stream lines of the monster pages, in reading order. */
-export async function monsterLines(corpus) {
+export async function monsterLines(corpus, source = CORE_NPC_SOURCE) {
   const out = [];
-  for (let p = MONSTER_PAGES[0]; p <= MONSTER_PAGES[1]; p++) out.push(...(await pageLines(corpus, p)));
+  for (let p = source.pages[0]; p <= source.pages[1]; p++) out.push(...(await pageLines(corpus, p, source.book)));
   return out;
 }
 
-export async function parseNpcs(corpus, registry) {
-  const {blocks, inline} = splitBlocks(await monsterLines(corpus));
+export async function parseNpcs(corpus, registry, source = CORE_NPC_SOURCE) {
+  const {blocks, inline} = splitBlocks(await monsterLines(corpus, source));
+  // Core ids stay as they always were; other books add their id so equal names don't clash.
+  const seed = source.rootFolder ? `npcs|${source.book}|` : "npcs|";
+  const rootId = source.rootFolder ? await idFor(`${seed}folder|${source.rootFolder}`) : null;
 
   const folderOrder = [];
   const folders = new Map();
@@ -346,7 +363,7 @@ export async function parseNpcs(corpus, registry) {
     if (!name) return null;
     if (!folders.has(name)) {
       folderOrder.push(name);
-      const id = await idFor(`npcs|folder|${name}`);
+      const id = await idFor(`${seed}folder|${name}`);
       folders.set(name, id);
     }
     return folders.get(name);
@@ -365,7 +382,7 @@ export async function parseNpcs(corpus, registry) {
     disposition,
     img = IMG
   }) => {
-    const id = await idFor(`npcs|${name}`);
+    const id = await idFor(`${seed}${name}`);
     return {
       _id: id,
       name,
@@ -385,7 +402,7 @@ export async function parseNpcs(corpus, registry) {
       sort,
       ownership: {default: 0},
       flags: {
-        "magnus-archives-qol-unofficial": {source: {source: {book: BOOK_TITLE, page: String(page), sidebar: false}}}
+        "magnus-archives-qol-unofficial": {source: {source: {book: source.title, page: String(page), sidebar: false}}}
       },
       prototypeToken: {
         name,
@@ -401,7 +418,7 @@ export async function parseNpcs(corpus, registry) {
   const hostFolder = new Map();
   for (const [i, block] of blocks.entries()) {
     const body = parseBody(block.lines);
-    const doc = monsterDoc(block, body);
+    const doc = monsterDoc(block, body, source);
     const folderName = folderNameFor(doc.related, block.name);
     hostFolder.set(i, folderName);
     docs.push(
@@ -433,18 +450,20 @@ export async function parseNpcs(corpus, registry) {
         health,
         damage: damageOf(box.text, Number(box.level)),
         description: "",
-        notes: `<p>${escapeHtml(box.text)}</p><p><em>${BOOK_TITLE}, p${box.page - PAGE_OFFSET}.</em></p>`,
+        notes: `<p>${escapeHtml(box.text)}</p><p><em>${source.title}, p${box.page - source.pageOffset}.</em></p>`,
         folder: await folderEntry(folderName),
         sort: sortBase.monsters * (blocks.length + i + 1),
-        page: box.page - PAGE_OFFSET,
+        page: box.page - source.pageOffset,
         disposition: -1
       })
     );
   }
 
-  // Animals and People tables.
-  const tableLines = await corpus.lines(BOOK_ID, TABLE_PAGE, TABLE_PAGE, "geometric");
-  const rows = tableRows(tableLines);
+  // Animals and People tables (core book only, so far).
+  const rows =
+    source.tablePage == null
+      ? {animals: [], people: []}
+      : tableRows(await corpus.lines(source.book, source.tablePage, source.tablePage, "geometric"));
   const tableDoc = async (row, group, index, folderName) => {
     const healthMod = row.mods.match(/health (\d+)/);
     const health = healthMod ? Number(healthMod[1]) : row.level * 3;
@@ -464,7 +483,7 @@ export async function parseNpcs(corpus, registry) {
       `<p><strong>Damage Inflicted:</strong> ${escapeHtml(damageText)}</p>`,
       `<p><strong>Movement:</strong> ${movement}</p>`,
       mods ? `<p><strong>Modifications:</strong> ${escapeHtml(mods.replace(/\.$/, ""))}</p>` : "",
-      `<p><em>${BOOK_TITLE}, p195.</em></p>`
+      `<p><em>${source.title}, p${source.tablePage - source.pageOffset}.</em></p>`
     ].join("");
     return npcDoc({
       name: row.name,
@@ -475,7 +494,7 @@ export async function parseNpcs(corpus, registry) {
       notes,
       folder: await folderEntry(folderName),
       sort: (group === "animals" ? sortBase.animals : sortBase.people) + 100 * index,
-      page: 195,
+      page: source.tablePage - source.pageOffset,
       disposition: 0
     });
   };
@@ -484,16 +503,23 @@ export async function parseNpcs(corpus, registry) {
 
   for (const doc of docs) await registry.add("npcs", doc.name, "Actor");
 
-  const folderDocs = folderOrder.map((name, i) => ({
-    _id: folders.get(name),
+  const folderDoc = (_id, name, parent, sort) => ({
+    _id,
     name,
     type: "Actor",
-    folder: null,
+    folder: parent,
     color: null,
     sorting: "a",
     description: "",
-    sort: 100 * (i + 1),
+    sort,
     flags: {}
-  }));
+  });
+  const folderDocs = folderOrder.map((name, i) => folderDoc(folders.get(name), name, rootId, 100 * (i + 1)));
+  if (rootId) {
+    // Monsters with no entity folder go straight into the book's folder.
+    for (const doc of docs) doc.folder ??= rootId;
+    // Sorted after the core book's folders.
+    folderDocs.unshift(folderDoc(rootId, source.rootFolder, null, 900000));
+  }
   return {folders: folderDocs, docs};
 }

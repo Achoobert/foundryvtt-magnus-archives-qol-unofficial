@@ -23,10 +23,11 @@ https://github.com/Achoobert/foundryvtt-magnus-archives-qol-unofficial/releases/
 ## Importing the compendiums
 
 1. As GM, click the chat card button, the **Unlock from PDFs** button in the Compendium sidebar, or Settings → Magnus Archives content.
-2. Select all three PDFs at once, unmodified(!) as downloaded:
+2. Select the PDFs, unmodified(!) as downloaded:
    - The Magnus Archives Roleplaying Game (core rulebook)
    - The Magnus Archives Player's Guide
    - Make Your Statement
+   - Face Your Fears (optional; its monsters, NPCs and artefacts go into the NPC and artefact packs, in a "Face Your Fears" folder)
 3. The packs appear under a **Magnus Archives** folder as world compendiums (`world.ma-cyphers`, ...). A pack the parsers do not cover yet is left as it is.
 
 Currently parsed: `skills`, `descriptors`, `cyphers`, `equipment`, and `weapons-and-armors` (all but body armor, improvised weapon, and unarmed strike). Still to do: `artefacts`, `foci`, `focus-abilities`, `type-abilities`, `types`, `npcs`, `cypher-tables`, `example-characters`. Each needs a parser in `scripts/importer/parse/`, registered in `parse/index.mjs`.
@@ -68,6 +69,11 @@ taken from the GM's own PDF (nothing ships with the module). Each entry is `book
 Find candidates with `pdfimages -list -f <page> -l <page> book.pdf`. When a page has several images of that
 size (a plain copy under the masked art), add `index` to pick the Nth in paint order. `pnpm test:unit` checks each
 entry resolves to one RGBA image.
+
+Face Your Fears support is a best guess, written without the book: `numPages` is `null` in
+`books.json` (the PDF is found by its dialog slot or `Face_Your_Fears` in the file name) and the page
+ranges in `scripts/importer/parse/face-your-fears.mjs` are placeholders. Grep for `TODO(FYF)` for what
+to check against the real PDF.
 
 Updating pdf.js: bump `pdfjs-dist` in package.json, `pnpm install`, `pnpm vendor:pdfjs`, then
 `pnpm test:unit`. A new pdf.js may extract page text differently, which the import test will show.

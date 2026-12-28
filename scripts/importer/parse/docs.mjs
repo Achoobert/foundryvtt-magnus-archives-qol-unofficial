@@ -38,9 +38,12 @@ export class Registry {
     this.byName = new Map();
   }
 
-  /** Registers a document in a pack so later parsers can link it. */
-  async add(pack, name, type = "Item") {
-    const id = await idFor(`${pack}|${name}`);
+  /**
+   * Registers a document in a pack so later parsers can link it. The id defaults to the one
+   * derived from pack and name; pass `id` for a document seeded otherwise (an extra book's).
+   */
+  async add(pack, name, type = "Item", id = null) {
+    id ??= await idFor(`${pack}|${name}`);
     const entry = {pack, name, id, type};
     this.byName.set(`${pack}|${name.toLowerCase()}`, entry);
     return entry;

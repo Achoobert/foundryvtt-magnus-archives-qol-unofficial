@@ -8,8 +8,11 @@ const CARD_BUTTON = `[data-action="${QOL_ID}-unlock-pdfs"]`;
 const SLOTS = {
   core: /Roleplaying_Game\.pdf$/,
   "players-guide": /Player_s_Guide\.pdf$/,
-  "make-your-statement": /Make_Your_Statement.*\.pdf$/
+  "make-your-statement": /Make_Your_Statement.*\.pdf$/,
+  // Optional supplement: picked only when its PDF is in PDF_DIR.
+  "face-your-fears": /Face_Your_Fears.*\.pdf$/
 };
+const OPTIONAL = new Set(["face-your-fears"]);
 
 const unlockedPacks = (win) => win.game.packs.filter((p) => p.collection.startsWith(PACK_PREFIX));
 
@@ -30,6 +33,7 @@ function readPdfs(paths) {
   const files = [];
   for (const [id, pattern] of Object.entries(SLOTS)) {
     const match = paths.find((p) => pattern.test(p));
+    if (!match && OPTIONAL.has(id)) continue;
     expect(match, `PDF for ${id} in ${Cypress.env("PDF_DIR")} (set sourcePdfDir in fvtt.config.js)`).to.exist;
     cy.readFile(match, null).then((contents) => {
       files.push({id, contents, fileName: match.split("/").pop(), mimeType: "application/pdf"});

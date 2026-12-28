@@ -9,6 +9,7 @@ import path from "node:path";
 import {before, describe, it} from "node:test";
 import {Corpus} from "../scripts/importer/parse/corpus.mjs";
 import {parseMagnusArchives} from "../scripts/importer/parse/index.mjs";
+import {FYF_BOOK, parseFaceYourFears} from "../scripts/importer/parse/face-your-fears.mjs";
 import {compareDocs, docText, summarize} from "./lib/compare.mjs";
 import {ROOT, loadBooks, readPackSource} from "./lib/node.mjs";
 
@@ -36,10 +37,19 @@ const KNOWN_GAPS = {
 
 describe("PDF import", () => {
   let packs;
+  /** Ids of the optional Face Your Fears docs, left out of the YAML checks (it has no YAML yet). */
+  let fyfIds = new Set();
+  let fyf = null;
+  const coreDocs = (name) => packs[name].docs.filter((doc) => !fyfIds.has(doc._id));
 
   before(async () => {
     const {pdfs} = await loadBooks();
-    packs = await parseMagnusArchives(new Corpus(pdfs));
+    const corpus = new Corpus(pdfs);
+    packs = await parseMagnusArchives(corpus);
+    if (pdfs[FYF_BOOK]) {
+      fyf = await parseFaceYourFears(corpus);
+      fyfIds = new Set(Object.values(fyf).flatMap((pack) => pack.docs.map((doc) => doc._id)));
+    }
   });
 
   it("writes no encrypted content", () => {
@@ -49,7 +59,7 @@ describe("PDF import", () => {
   for (const name of PARSED_PACKS) {
     it(`${name}: same documents, types and stats as the YAML`, async () => {
       const {docs: expected} = await readPackSource(name);
-      const rows = compareDocs(packs[name].docs, expected);
+      const rows = compareDocs(coreDocs(name), expected);
       const summary = summarize(rows);
       console.log(`${name}: ${JSON.stringify(summary)}`);
       const gaps = KNOWN_GAPS[name] ?? [];
@@ -69,7 +79,7 @@ describe("PDF import", () => {
       const byName = new Map(expected.map((doc) => [doc.name.toLowerCase(), doc]));
       let total = 0;
       let count = 0;
-      for (const doc of packs[name].docs) {
+      for (const doc of coreDocs(name)) {
         const exp = byName.get(doc.name.toLowerCase());
         if (!exp) continue;
         total += compareDocs([doc], [exp])[0].overlap;
@@ -93,6 +103,16 @@ describe("PDF import", () => {
         .sort(),
       [...KNOWN_GAPS["weapons-and-armors"]].sort()
     );
+  });
+
+  // TODO(FYF): once someone has the PDF, add yml_source for it and compare like the core packs.
+  it("Face Your Fears (optional): parses some docs, with ids that don't clash", (t) => {
+    if (!fyf) return t.skip(`no ${FYF_BOOK} PDF`);
+    assert.ok(fyfIds.size > 0, "no Face Your Fears docs parsed: check the TODO(FYF) page ranges");
+    for (const name of Object.keys(fyf)) {
+      const ids = packs[name].docs.map((doc) => doc._id);
+      assert.equal(new Set(ids).size, ids.length, `${name}: duplicate ids`);
+    }
   });
 
   it("every @UUID link points at a parsed document", () => {

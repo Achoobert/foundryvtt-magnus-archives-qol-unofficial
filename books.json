@@ -13,5 +13,12 @@
     "id": "make-your-statement",
     "label": "Make Your Statement",
     "numPages": 130
+  },
+  {
+    "id": "face-your-fears",
+    "label": "Face Your Fears (optional)",
+    "numPages": null,
+    "optional": true,
+    "fileHint": "Face_Your_Fears"
   }
 ]

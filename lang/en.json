@@ -26,7 +26,7 @@
   "MAGNUS_PDF.Menu.Label": "Parse from PDFs",
   "MAGNUS_PDF.Menu.Hint": "Magnus Archives compendiums require you to have copies of the rulebook PDFs.",
   "MAGNUS_PDF.Dialog.Title": "Import Magnus Archives content",
-  "MAGNUS_PDF.Dialog.Intro": "Select all PDFs at once (unmodified):",
+  "MAGNUS_PDF.Dialog.Intro": "Select the PDFs (unmodified). Books marked optional can be left empty:",
   "MAGNUS_PDF.Dialog.Privacy": "Your PDFs are parsed in local browser. A more powerful client will speed up the process. Content will be available in world compendiums.",
   "MAGNUS_PDF.Dialog.Unlock": "Parse",
   "MAGNUS_PDF.Errors.GMOnly": "Only a GM can parse Magnus Archives content.",

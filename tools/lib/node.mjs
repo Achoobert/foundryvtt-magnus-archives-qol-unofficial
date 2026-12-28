@@ -1,9 +1,10 @@
-/** Node-only helpers for tests: config, the three PDFs, and the YAML pack source. */
+/** Node-only helpers for tests: config, the book PDFs, and the YAML pack source. */
 import {existsSync} from "node:fs";
 import {readdir, readFile} from "node:fs/promises";
 import path from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
 import {load as loadYaml} from "js-yaml";
+import {matchBooks} from "../../scripts/importer/match-books.mjs";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const BOOKS_PATH = path.join(ROOT, "books.json");
@@ -36,8 +37,9 @@ export async function loadPdf(file) {
 }
 
 /**
- * Opens the three books from PDF_DIR, matched by page count as books.json lists them.
- * Returns {pdfs: {<book id>: pdf.js document}, files: {<book id>: path}}.
+ * Opens the books from PDF_DIR, matched as books.json lists them (see match-books.mjs).
+ * Optional books with no PDF are left out. Returns
+ * {pdfs: {<book id>: pdf.js document}, files: {<book id>: path}, skipped: [<book id>]}.
  */
 export async function loadBooks(dir = PDF_DIR, books = null) {
   if (!existsSync(dir)) {
@@ -45,23 +47,26 @@ export async function loadBooks(dir = PDF_DIR, books = null) {
   }
   const defs = books ?? (await readJson(BOOKS_PATH));
   const names = (await readdir(dir)).filter((name) => name.toLowerCase().endsWith(".pdf")).sort();
-  const pdfs = {};
-  const files = {};
+  const entries = [];
   for (const name of names) {
     const file = path.join(dir, name);
-    const pdf = await loadPdf(file);
-    const book = defs.find((b) => b.numPages === pdf.numPages && !pdfs[b.id]);
-    if (book) {
-      pdfs[book.id] = pdf;
-      files[book.id] = file;
-    } else {
-      await pdf.loadingTask.destroy();
-    }
+    entries.push({name, file, pdf: await loadPdf(file)});
   }
-  for (const book of defs) {
-    if (!pdfs[book.id]) throw new Error(`No PDF in ${dir} matches "${book.label}" (${book.numPages} pages).`);
+  const {matched, missing, skipped} = matchBooks(defs, entries);
+  const keep = new Set(Object.values(matched));
+  await Promise.all(entries.filter((e) => !keep.has(e)).map((e) => e.pdf.loadingTask.destroy()));
+  if (missing.length) {
+    await Promise.all([...keep].map((e) => e.pdf.loadingTask.destroy()));
+    const list = missing.map((b) => `"${b.label}" (${b.numPages ?? "unknown"} pages)`).join(", ");
+    throw new Error(`No PDF in ${dir} matches ${list}.`);
   }
-  return {pdfs, files};
+  const pdfs = {};
+  const files = {};
+  for (const [id, entry] of Object.entries(matched)) {
+    pdfs[id] = entry.pdf;
+    files[id] = entry.file;
+  }
+  return {pdfs, files, skipped: skipped.map((b) => b.id)};
 }
 
 async function ymlFiles(dir) {

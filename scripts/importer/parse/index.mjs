@@ -19,6 +19,7 @@ import {parseNpcs} from "./npcs.mjs";
 import {parseFoci} from "./foci.mjs";
 import {parseExampleCharacters} from "./example-characters.mjs";
 import {parseCypherTables} from "./cypher-tables.mjs";
+import {parseFaceYourFears} from "./face-your-fears.mjs";
 
 export async function parseMagnusArchives(corpus, book = "core") {
   const registry = new Registry(MODULE_ID);
@@ -53,6 +54,16 @@ export async function parseMagnusArchives(corpus, book = "core") {
 
   const npcs = await parseNpcs(corpus, registry);
   await put("npcs", npcs.docs, npcs.folders);
+
+  // Optional supplement: null unless its PDF was given. Its docs join the core packs, in their
+  // own folder. A name the core book already has keeps linking to the core doc.
+  const fyf = await parseFaceYourFears(corpus);
+  for (const [name, extra] of Object.entries(fyf ?? {})) {
+    packs[name].folders.push(...extra.folders);
+    packs[name].docs.push(...extra.docs);
+    const type = name === "npcs" ? "Actor" : "Item";
+    for (const doc of extra.docs) if (!registry.find(name, doc.name)) await registry.add(name, doc.name, type, doc._id);
+  }
 
   // Focus abilities register inside parseFoci, before the foci that link to them.
   const foci = await parseFoci(corpus, registry);

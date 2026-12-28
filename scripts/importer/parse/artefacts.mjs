@@ -14,6 +14,21 @@ import {titleCase} from "./sections.mjs";
 
 export const ARTEFACT_PAGES = [253, 267];
 export const BOOK_PAGES = [269, 286];
+
+/**
+ * Where a book keeps its artefacts. The core rulebook is the default; other books (Face Your
+ * Fears) pass their own, see face-your-fears.mjs.
+ *  - book: books.json id.
+ *  - artefactPages / bookPages: [first, last] PDF page (1-based), or null when the book has none.
+ *  - rootFolder: when set, this source's Artefacts/Books folders nest under one top folder of
+ *    that name, and ids are seeded with the book id so names shared with the core book don't clash.
+ */
+export const CORE_ARTEFACT_SOURCE = {
+  book: "core",
+  artefactPages: ARTEFACT_PAGES,
+  bookPages: BOOK_PAGES,
+  rootFolder: null
+};
 const ARTEFACT_IMG = "assets/magnus-archives/artefact.webp";
 const BOOK_IMG = "assets/magnus-archives/book.webp";
 
@@ -106,22 +121,30 @@ export function entryHtml(entry) {
  * Parses artefacts and books. Registers each doc in the "artefacts" pack so later parsers can
  * link to it. Returns {folders, docs}, shaped like the YAML pack source.
  */
-export async function parseArtefacts(corpus, registry) {
+export async function parseArtefacts(corpus, registry, source = CORE_ARTEFACT_SOURCE) {
   const pack = "artefacts";
-  const artefactLines = await corpus.lines("core", ARTEFACT_PAGES[0], ARTEFACT_PAGES[1], "stream");
-  const bookLines = await corpus.lines("core", BOOK_PAGES[0], BOOK_PAGES[1], "stream");
-  const folders = [await folder("Artefacts", 100000), await folder("Books", 200000)];
+  // Core ids stay as they always were; other books add their id so equal names don't clash.
+  const seed = source.rootFolder ? `${pack}|${source.book}|` : `${pack}|`;
+  const read = (range) => (range ? corpus.lines(source.book, range[0], range[1], "stream") : []);
+  const artefactLines = await read(source.artefactPages);
+  const bookLines = await read(source.bookPages);
+  const root = source.rootFolder ? await folder(source.rootFolder, 900000, null, seed) : null;
+  const folders = [
+    await folder("Artefacts", 100000, root?._id ?? null, seed),
+    await folder("Books", 200000, root?._id ?? null, seed)
+  ];
   const groups = [
     {entries: entriesIn(artefactLines), folder: folders[0]._id, img: ARTEFACT_IMG},
     {entries: entriesIn(bookLines), folder: folders[1]._id, img: BOOK_IMG}
   ];
+  if (root) folders.unshift(root);
   const docs = [];
   for (const group of groups) {
     const entries = group.entries.filter((entry) => entry.name && entry.fields["Related Entity"]);
     for (const entry of entries) {
       const name = entryName(entry.name);
       const doc = cypherItem({
-        id: await idFor(`${pack}|${name}`),
+        id: await idFor(`${seed}${name}`),
         name,
         type: "artifact",
         description: entryHtml(entry),
@@ -135,15 +158,17 @@ export async function parseArtefacts(corpus, registry) {
       await registry.add(pack, name, "Item");
     }
   }
+  // An extra book may have artefacts but no books (or the reverse): drop its empty folder.
+  if (root) return {folders: folders.filter((f) => f === root || docs.some((d) => d.folder === f._id)), docs};
   return {folders, docs};
 }
 
-async function folder(name, sort) {
+async function folder(name, sort, parent = null, seed = "artefacts|") {
   return {
-    _id: await idFor(`artefacts|${name}`),
+    _id: await idFor(`${seed}${name}`),
     name,
     type: "Item",
-    folder: null,
+    folder: parent,
     color: null,
     sorting: "a",
     description: "",

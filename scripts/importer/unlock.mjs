@@ -5,6 +5,7 @@
 import {ART_DIR, MODULE_ID, PACK_PREFIX, SOURCE_MODULE_ID} from "../constants.mjs";
 import {encodeImage, findImages, uploadImages} from "./images.mjs";
 import {getPdfJs, loadPdfDocument} from "./pdf-loader.mjs";
+import {matchBooks} from "./match-books.mjs";
 import {Corpus} from "./parse/corpus.mjs";
 import {parseMagnusArchives} from "./parse/index.mjs";
 
@@ -27,7 +28,7 @@ export async function openUnlockDialog() {
       (b) => `
       <div class="form-group stacked">
         <label for="${MODULE_ID}-${b.id}">${foundry.utils.escapeHTML(b.label)}</label>
-        <input type="file" id="${MODULE_ID}-${b.id}" name="pdf-${b.id}" accept="application/pdf" required>
+        <input type="file" id="${MODULE_ID}-${b.id}" name="pdf-${b.id}" accept="application/pdf"${b.optional ? "" : " required"}>
       </div>`
     )
     .join("");
@@ -42,8 +43,12 @@ export async function openUnlockDialog() {
     ok: {
       label: loc("Dialog.Unlock"),
       icon: "fa-solid fa-key",
-      // Matching doesn't depend on the slot, so a file in the wrong slot still works.
-      callback: (_event, button) => books.flatMap((b) => [...(button.form.elements[`pdf-${b.id}`]?.files ?? [])])
+      // Books with a page count match by it, so a file in the wrong slot still works. The slot
+      // is kept for books whose page count is not known yet (numPages: null in books.json).
+      callback: (_event, button) =>
+        books.flatMap((b) =>
+          [...(button.form.elements[`pdf-${b.id}`]?.files ?? [])].map((file) => ({file, slot: b.id}))
+        )
     },
     rejectClose: false
   });
@@ -75,33 +80,34 @@ async function readBookImages(pdf, book, imageList) {
 }
 
 /**
- * Matches each book in books.json to one of the files by page count. Throws naming every
- * missing book. Returns the open pdf.js documents by book id, plus the images.json art
- * encoded while they are open.
+ * Matches each book in books.json to one of the files (see match-books.mjs). Throws naming every
+ * missing required book; optional books with no file are skipped. Returns the open pdf.js
+ * documents by book id, plus the images.json art encoded while they are open.
+ * @param {Array<File|{file: File, slot: string|null}>} files
  */
 async function readBooks(files, books, imageList = []) {
   const docs = [];
   const pdfs = {};
   const images = [];
   try {
-    for (const file of files) {
+    for (const item of files) {
+      const {file, slot = null} = item instanceof Blob ? {file: item} : item;
       try {
-        docs.push({file, pdf: await loadPdfDocument(file)});
+        docs.push({file, slot, name: file.name, pdf: await loadPdfDocument(file)});
       } catch (err) {
         throw new Error(loc("Errors.NotPdf", {name: file.name, error: err.message}));
       }
     }
-    const missing = [];
+    const {matched, missing, skipped} = matchBooks(books, docs);
+    if (missing.length) throw new Error(loc("Errors.Missing", {books: missing.map((b) => b.label).join(", ")}));
+    if (skipped.length)
+      console.log(`${MODULE_ID} | Optional books not given: ${skipped.map((b) => b.label).join(", ")}`);
     for (const book of books) {
-      const match = docs.find(({pdf}) => pdf.numPages === book.numPages && !Object.values(pdfs).includes(pdf));
-      if (!match) {
-        missing.push(book.label);
-        continue;
-      }
-      pdfs[book.id] = match.pdf;
-      images.push(...(await readBookImages(match.pdf, book, imageList)));
+      const entry = matched[book.id];
+      if (!entry) continue;
+      pdfs[book.id] = entry.pdf;
+      images.push(...(await readBookImages(entry.pdf, book, imageList)));
     }
-    if (missing.length) throw new Error(loc("Errors.Missing", {books: missing.join(", ")}));
     return {pdfs, images, docs};
   } catch (err) {
     await Promise.all(docs.map(({pdf}) => pdf.loadingTask.destroy()));
@@ -185,7 +191,10 @@ async function placePacks(packFolders, packsByName) {
   for (const def of packFolders) await place(def, null);
 }
 
-/** Import from already-picked File objects. Returns {pack collection: document count}. */
+/**
+ * Import from already-picked files: plain File objects, or {file, slot} from the dialog.
+ * Returns {pack collection: document count}.
+ */
 export async function unlockFromFiles(files) {
   if (!game.user.isGM) throw new Error(loc("Errors.GMOnly"));
   const progress = ui.notifications.info(loc("Progress.Reading"), {progress: true});

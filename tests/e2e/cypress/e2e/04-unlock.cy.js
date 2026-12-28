@@ -6,8 +6,11 @@ const MODULE_ID = "magnus-archives-qol-unofficial";
 const SLOTS = {
   core: /Roleplaying_Game\.pdf$/,
   "players-guide": /Player_s_Guide\.pdf$/,
-  "make-your-statement": /Make_Your_Statement.*\.pdf$/
+  "make-your-statement": /Make_Your_Statement.*\.pdf$/,
+  // Optional supplement: picked only when its PDF is in PDF_DIR.
+  "face-your-fears": /Face_Your_Fears.*\.pdf$/
 };
+const OPTIONAL = new Set(["face-your-fears"]);
 
 /** Reads each PDF into a selectFile entry (selectFile can't take paths outside the project). */
 function readPdfs(paths) {
@@ -27,6 +30,7 @@ function unlockFromSidebar(pdfs) {
   cy.get(`[data-action="${MODULE_ID}-unlock"]`, {timeout: 20000}).should("be.visible").click();
   for (const [id, pattern] of Object.entries(SLOTS)) {
     const file = pdfs.find((f) => pattern.test(f.fileName));
+    if (!file && OPTIONAL.has(id)) continue;
     expect(file, `PDF for ${id} in ${Cypress.env("PDF_DIR")}`).to.exist;
     cy.get(`#${MODULE_ID}-dialog input[name="pdf-${id}"]`, {timeout: 20000}).selectFile(file, {force: true});
   }
